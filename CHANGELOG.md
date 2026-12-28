@@ -2,7 +2,7 @@
 
 **Developer: b0by1178** · [Español](CHANGELOG_ES.md)
 
-## 0.9.1 — Precision & Privacy Update
+## 0.9.1 
 
 ### Added and improved
 - Configurable Backspace / Escape return and cancel key (Backspace is the new default).
@@ -16,7 +16,7 @@
 - 253,937 component checks passed; targeted menu ASan/UBSan passed.
 - Live game, Discord, and launcher validation remains pending.
 
-## 0.9.0 — Precision & Privacy Update
+## 0.9.0 
 
 ### Features
 - Added French, German, Russian, Japanese, Italian, and Polish; retained English, Spanish, and Portuguese.
@@ -41,7 +41,7 @@
 - New exact district boundaries, real mission titles, and interiors.
 - Rendering of Japanese and Russian in the overlay and live Discord/game performance validation.
 
-## 0.8.0 — Extended Experience Update
+## 0.8.0
 
 ### Features
 - Seven menu categories; ES/EN/PT descriptions and extra-feature warnings; original design/banner retained.
