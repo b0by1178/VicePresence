@@ -2,7 +2,7 @@
 
 **Desarrollador: b0by1178** · [English](CHANGELOG.md)
 
-## 0.9.1 — Precision & Privacy Update
+## 0.9.1
 
 ### Nuevas funciones y mejoras
 - Tecla de retorno y cancelación configurable entre Backspace y Escape (Backspace por defecto).
@@ -16,7 +16,7 @@
 - 253.937 comprobaciones de componentes superadas; ASan/UBSan del menú superados.
 - Sigue pendiente la validación dentro del juego, Discord y los lanzadores.
 
-## 0.9.0 — Precision & Privacy Update
+## 0.9.0 
 
 ### Funciones
 - Añadidos francés, alemán, ruso, japonés, italiano y polaco; se conservan inglés, español y portugués.
@@ -41,7 +41,7 @@
 - Límites exactos de nuevas zonas, títulos reales de misión e interiores.
 - Visualización de japonés y ruso en el overlay y validación real con Discord y el juego.
 
-## 0.8.0 — Extended Experience Update
+## 0.8.0 
 
 ### Funciones
 - Siete categorías de menú, descripciones ES/EN/PT y avisos de extras; se conservan diseño y banner originales.
