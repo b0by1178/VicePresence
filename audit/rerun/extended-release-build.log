@@ -1,0 +1,2 @@
+$ g++ -std=c++17 -Wall -Wextra -Werror -Ithird_party -Isrc -pthread -O2 tests/extended.cpp -o /tmp/vp8-ldusxdrq/extended-release
+exit=0

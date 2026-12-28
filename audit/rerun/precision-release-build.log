@@ -1,0 +1,2 @@
+$ g++ -std=c++17 -Wall -Wextra -Werror -Ithird_party -Isrc -pthread -O2 tests/precision.cpp -o /tmp/vp8-ldusxdrq/precision-release
+exit=0

@@ -1,0 +1,16 @@
+$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python tests/check_threading.py
+exit=0
+src/plugin.cpp:269-344 on_tick
+src/plugin.cpp:228-235 save
+src/plugin.cpp:237-246 publish
+src/plugin.cpp:191-211 apply_runtime
+src/plugin.cpp:176-189 diag_header
+src/plugin.cpp:250-268 mission
+src/plugin.cpp:276: heartbeat.store (stop check at line 275, should_sample at line 316, brace depth 2)
+src/plugin.cpp:270: TickGate::Scope entered before the State dereference at line 272
+src/plugin.cpp:239: lock: std::unique_lock<std::mutex> lock(mu,std::try_to_lock);
+src/plugin.cpp:346: lock: std::unique_lock<std::mutex> l(mu); cv.wait_for(l, delay, [&] { return stop.load() || pred(); });
+src/plugin.cpp:393: lock: { std::lock_guard<std::mutex> lock(mu); snap=shared;workerPrefs=sharedPrefs;ver=cfgVersion;snapChanged.store(false);cfgChanged.store(false);
+src/plugin.cpp:459: lock: {std::lock_guard<std::mutex> lock(mu);takeSave();workerPrefs=sharedPrefs;}
+src/plugin.cpp:536: lock: { std::lock_guard<std::mutex> lock(s->mu); } // pairs with the worker's predicate check: no lost wake-up
+PASS game-thread rules: 6 functions checked, 0 problems

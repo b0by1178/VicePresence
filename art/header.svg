@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="478" height="104" viewBox="0 0 478 104">
+<defs>
+<linearGradient id="sky" x2="0.17" y2="1"><stop stop-color="#552878"/><stop offset=".42" stop-color="#cb468a"/><stop offset=".78" stop-color="#ff836b"/><stop offset="1" stop-color="#ffbf76"/></linearGradient>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fff7bb"/><stop offset="1" stop-color="#ff9885"/></linearGradient>
+<linearGradient id="sel"><stop stop-color="#ff80ac"/><stop offset="1" stop-color="#ffb183"/></linearGradient>
+<linearGradient id="shade"><stop stop-color="#241732" stop-opacity=".8"/><stop offset=".72" stop-color="#4e1a48" stop-opacity="0"/></linearGradient>
+<clipPath id="hdr"><rect width="478" height="103" rx="13"/></clipPath>
+<g id="palm" fill="#251735"><path d="M-19 115 Q5 50 0 0Q15 44 -8 115Z"/>
+<path transform="rotate(-12) scale(1)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(30) scale(0.85)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(65) scale(1.1)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(101) scale(0.8)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(142) scale(0.98)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(181) scale(1.2)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(212) scale(0.97)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(250) scale(0.88)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(285) scale(0.9)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/><path transform="rotate(324) scale(1)" d="M0 0 Q27 -22 55 6 Q46 0 38 0 L40 -2 L34 0 L34 -3 L29 0 L27 -4 L25 0 L21 -3 L20 0 L16 -3 L15 0 L10 -2Z"/></g></defs>
+<g clip-path="url(#hdr)"><rect width="478" height="103" fill="url(#sky)"/><circle cx="363" cy="65" r="46" fill="url(#sun)"/>
+<path d="M318 55h90" stroke="#f78080" stroke-width="1"/><path d="M318 63h90" stroke="#f78080" stroke-width="2"/><path d="M318 72h90" stroke="#f78080" stroke-width="3"/><path d="M318 82h90" stroke="#f78080" stroke-width="4"/><path d="M318 93h90" stroke="#f78080" stroke-width="5"/>
+<path d="M0 93 H243v-9h22v-7h8v-14h11v10h14v-26h6v-6h4v7h4v35h22v-8h14v12h12v-4h33v-9h16v-32h16v48h60v27H0Z" fill="#733264" opacity=".74"/>
+<use xlink:href="#palm" transform="translate(446 15) rotate(16) scale(1.55)"/><use xlink:href="#palm" transform="translate(393 64) rotate(-9) scale(.71)"/>
+<use xlink:href="#palm" transform="translate(305 68) scale(.42)"/>
+<rect width="478" height="103" fill="url(#shade)"/></g>
+<path d="M0 96H478V105H0Z" fill="#171424"/>
+<text x="21" y="57" font-family="Barlow Condensed" font-weight="700" font-size="52" font-style="italic" fill="#fff7ed">VICE<tspan fill="#ffcee0">PRESENCE</tspan></text></svg>

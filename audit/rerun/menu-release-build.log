@@ -1,0 +1,2 @@
+$ g++ -std=c++17 -Wall -Wextra -Werror -Ithird_party -Isrc -pthread -O2 tests/menu.cpp -o /tmp/vp8-ldusxdrq/menu-release
+exit=0

@@ -1,0 +1,6 @@
+# Audit 0.9.1
+Host-independent validation; no execution inside GTA VI, ViceHook, Windows or Discord.
+Zig 0.15.2 -O2 -s -Wall -Wextra -Werror, exit zero, no compiler warnings. PE32+ Windows x64 DLL. Only vise_plugin_init and vise_plugin_shutdown exports. Rebuild in separate directory and local cache was byte identical (shared global runtime cache).
+Release component checks: test 277/277; menu 242032/242032; extended 8726/8726; precision 2683/2683; threads 4/4; lifecycle 215/215. Total 253937 checks. Targeted menu ASan+UBSan passed (242032/242032). INI, removed options, threading static checks and SDK header verification passed. No real ViceHook DLL supplied.
+New cases: Backspace by default; Escape ignored when inactive; immediate switch of return key within draft; cancellation discards unsaved changes; saving persists alternate key; both cancel key capture; invalid INI values fall back to Backspace. Closed overlay maintains exactly one key read per tick with discretion unassigned, two when assigned. No native sampling changes compared with 0.9.0.
+Live validation remains pending; verify key behavior, pause control and rendered menu in game. Existing 0.9.0 limitations remain (unverified temperature provider, approximate locations, no new verified map coordinates, font coverage, Discord rate limit, real mission title/interiors pending).
