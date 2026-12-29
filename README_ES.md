@@ -85,7 +85,7 @@ Inglés (EN), español (ES), portugués (PT), francés (FR), alemán (DE), ruso 
 
 La ruta depende del lanzador y la instalación de ViceHook. En una instalación estándar de Darner, el ejemplo es `%LOCALAPPDATA%\darner\mods`. Si usas Tequila, VODKA, LarpCity u otro lanzador, utiliza la carpeta real de mods de ViceHook de esa instalación; no se presupone que todos usen la misma ruta.
 
-No necesitas código fuente, compiladores ni carpetas del proyecto para instalar el mod.
+El código fuente completo está disponible en este repositorio para garantizar la transparencia y facilitar su revisión.
 
 ## Actualización
 
