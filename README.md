@@ -85,7 +85,7 @@ English (EN), Spanish (ES), Portuguese (PT), French (FR), German (DE), Russian (
 
 The directory depends on the launcher and ViceHook setup. For a standard Darner setup, the example is `%LOCALAPPDATA%\darner\mods`. With Tequila, VODKA, LarpCity, or another launcher, use the actual ViceHook mod directory for that installation; those paths are not assumed to be identical.
 
-No source code, compiler, or project folders are needed to install the mod.
+The complete source code is available in this repository for transparency and review.
 
 ## Updating
 
