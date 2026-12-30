@@ -1,5 +1,5 @@
 #pragma once
-// VicePresence 0.7.2: guard for the ViceHook tick callback across shutdown.
+// VicePresence 0.10.5: guard for the ViceHook tick callback across shutdown.
 // The VISE ABI (third_party/vise.h, unregister_tick) does not say whether a tick that is already
 // executing, or one queued on another thread, can still arrive after unregister_tick returns. The
 // gate lives in static storage (it is never freed), so a late callback only reads these atomics and

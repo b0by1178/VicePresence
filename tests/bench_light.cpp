@@ -10,7 +10,7 @@ int main() {
     std::cout<<"profile,native_cost_us,ticks,mean_us,p95_us,p99_us,max_us,natives,max_natives_per_tick\n";
     for(int profile=0;profile<2;++profile)for(int cost:{0,50,300}){
         auto cfg=base;
-        if(profile)for(auto key:{"extras.bspeed","extras.bvehicletype","extras.bdrivetime","extras.bgameclock","extras.bweather","extras.bweapon"})cfg.v[key]="1";
+        if(profile)for(auto key:{"extras.bspeed","extras.bvehicletype","extras.bdrivetime","extras.bgameclock","extras.bweather","extras.bweapon","extras.benvironmentallformats"})cfg.v[key]="1";
         mock::reset();mock::stateKnown=mock::allKnown;mock::costUs=cost;
         auto h=mock::host();Sampler s;s.h=&h;s.hooks=mock::hooks();
         auto t=Clock::now()+1h;s.configure(cfg,t);std::vector<double> times;times.reserve(3750);

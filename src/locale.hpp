@@ -19,7 +19,6 @@ inline int language_id(std::string_view s) {
 }
 inline constexpr Words yesText{"Sí","Yes","Sim","Oui","Ja","Да","はい","Sì","Tak"};
 inline constexpr Words noText{"No","No","Não","Non","Nein","Нет","いいえ","No","Nie"};
-inline constexpr Words unavailableText{"No disponible","Unavailable","Indisponível","Indisponible","Nicht verfügbar","Недоступно","利用不可","Non disponibile","Niedostępne"};
 inline constexpr Words offText{"Sin asignar","Unassigned","Sem tecla","Non attribuée","Nicht belegt","Не назначена","未設定","Non assegnato","Nieprzypisany"};
 inline constexpr Words syncedText{"Sincronizado","Synced","Sincronizado","Synchronisé","Synchronisiert","Синхронно","同期","Sincronizzato","Synchronizowany"};
 inline constexpr Words warningText{"Puede afectar al rendimiento. Confirma.","May affect performance. Confirm.","Pode afetar o desempenho. Confirme.","Impact possible. Confirmer.","Leistung kann sinken. Bestätigen.","Может снизить FPS. Подтвердите.","性能に影響する場合あり。確認。","Possibile calo prestazioni. Conferma.","Możliwy spadek wydajności. Potwierdź."};
@@ -28,9 +27,19 @@ inline constexpr Words disabledText{"Actividad desactivada","Activity disabled",
 inline constexpr Words connectedText{"Conectado","Connected","Conectado","Connecté","Verbunden","Подключено","接続済み","Connesso","Połączono"};
 inline constexpr Words pendingText{"Sin confirmar","Not confirmed","Não confirmado","Non confirmé","Unbestätigt","Не подтверждено","未確認","Non confermato","Niepotwierdzone"};
 inline constexpr Words previewText{"VISTA PREVIA EN DISCORD","DISCORD PREVIEW","PRÉVIA NO DISCORD","APERÇU DISCORD","DISCORD-VORSCHAU","ПРЕДПРОСМОТР DISCORD","DISCORD プレビュー","ANTEPRIMA DISCORD","PODGLĄD DISCORD"};
+inline constexpr Words distributions[]={
+    {"Equilibrada","Balanced","Equilibrada","Équilibrée","Ausgewogen","Сбаланс.","バランス","Equilibrata","Zrównoważony"},
+    {"Ampliada","Expanded","Ampliada","Étendue","Erweitert","Расширенная","拡張","Estesa","Rozszerzony"},
+    {"Adaptativa","Adaptive","Adaptativa","Adaptative","Adaptiv","Адаптивная","適応型","Adattiva","Adaptacyjny"}};
+inline constexpr Words distributionDescriptions[]={
+    {"Menos texto; extras en imágenes si hace falta.","Less text; extra data on image hover.","Menos texto; extras nas imagens.","Texte court ; extras sur les images.","Kurzer Text; Extras beim Bild.","Меньше текста; доп. данные на значках.","短い表示・追加情報は画像へ。","Testo breve; extra sulle immagini.","Mniej tekstu; dodatki na obrazach."},
+    {"Más espacio para extras visibles.","More space for visible extras.","Mais espaço para extras visíveis.","Plus de place pour les extras.","Mehr Platz für sichtbare Extras.","Больше места для доп. данных.","追加情報を広く表示。","Più spazio per gli extra visibili.","Więcej miejsca na dodatki."},
+    {"Prioriza y agrupa los datos relacionados.","Prioritizes and groups related data.","Prioriza e agrupa dados relacionados.","Priorise et groupe les données.","Priorisiert und gruppiert Daten.","Приоритет и группировка данных.","関連情報を優先してまとめる。","Priorità e gruppi di dati correlati.","Priorytety i grupowanie danych."}};
+inline constexpr Words hoverPreview={"Imagen","Hover","Imagem","Image","Bild","Значок","画像","Immagine","Obraz"};
+inline constexpr Words autoMenuScale={"Automático","Automatic","Automático","Automatique","Automatisch","Авто","自動","Automatico","Automatyczny"};
 inline constexpr Words styles[]={{"Clásico","Classic","Clássico","Classique","Klassisch","Классика","クラシック","Classico","Klasyczny"},{"Compacto","Compact","Compacto","Compact","Kompakt","Компактно","コンパクト","Compatto","Kompaktowy"},{"Inmersivo","Immersive","Imersivo","Immersif","Atmosphärisch","Погружение","没入型","Immersivo","Immersyjny"},{"Neutral","Neutral","Neutro","Neutre","Neutral","Нейтрально","中立","Neutro","Neutralny"}};
 inline constexpr Words profiles[]={{"Ultraligero","Ultra light","Ultraleve","Ultra léger","Ultraleicht","Ультралёгкий","超軽量","Ultraleggero","Ultralekki"},{"Equilibrado","Balanced","Equilibrado","Équilibré","Ausgewogen","Баланс","バランス","Bilanciato","Zrównoważony"},{"Detallado","Detailed","Detalhado","Détaillé","Detailliert","Подробно","詳細","Dettagliato","Szczegółowy"}};
-inline constexpr Words locationLevels[]={{"Zona","Area","Área","Zone","Gebiet","Район","エリア","Zona","Obszar"},{"Ciudad","City","Cidade","Ville","Stadt","Город","都市","Città","Miasto"},{"Región + zona","Region + area","Região + área","Région + zone","Region + Gebiet","Регион + район","地域＋エリア","Regione + zona","Region + obszar"}};
+inline constexpr Words locationLevels[]={{"Zona","Area","Área","Zone","Gebiet","Район","エリア","Zona","Obszar"},{"Ciudad/localidad","City/locality","Cidade/localidade","Ville/localité","Stadt/Ort","Город/местность","都市・地域","Città/località","Miasto/miejscowość"},{"Jerarquía completa","Full hierarchy","Hierarquia completa","Hiérarchie complète","Volle Hierarchie","Полная иерархия","完全な階層","Gerarchia completa","Pełna hierarchia"},{"Ciudad + zona","City + area","Cidade + área","Ville + zone","Stadt + Gebiet","Город + район","都市＋エリア","Città + zona","Miasto + obszar"}};
 
 struct ActivityTranslation {const char* key; Words words;};
 inline constexpr ActivityTranslation activityTranslations[]={
@@ -59,6 +68,20 @@ inline constexpr ActivityTranslation activityTranslations[]={
     {"sprivate", {"En Vice City", "In Vice City", "Em Vice City", "À Vice City", "In Vice City", "В Вайс-Сити", "バイスシティ", "A Vice City", "W Vice City"}},
     {"sthousandsseparator", {",", ",", ".", " ", ".", " ", ",", ".", " "}},
 };
+// Indexed by Motion (1..5); each language has a complete phrase, not a
+// translated verb concatenated with a name (Japanese and Russian word order differs).
+inline constexpr Words motionOnly[]={
+    {"Caminando","Walking","Caminhando","Marche","Zu Fuß","Идёт пешком","歩行中","Camminando","Idzie pieszo"},
+    {"Corriendo","Running","Correndo","Course","Läuft","Бежит","走行中","Correndo","Biegnie"},
+    {"Nadando","Swimming","Nadando","Nage","Schwimmt","Плывёт","遊泳中","Nuotando","Pływa"},
+    {"Explorando","Exploring","Explorando","Explore","Erkundet","Исследует","探索中","Esplorando","Eksploruje"},
+    {"Conduciendo","Driving","Dirigindo","Au volant","Am Steuer","За рулём","ドライブ中","Alla guida","Prowadzi"}};
+inline constexpr Words motionWithCharacter[]={
+    {"Caminando con {character}","Walking as {character}","Caminhando com {character}","Marche avec {character}","Zu Fuß als {character}","Ходьба за {character}","{character}で歩行中","Camminando con {character}","Idzie jako {character}"},
+    {"Corriendo con {character}","Running as {character}","Correndo com {character}","Court avec {character}","Läuft als {character}","Бег за {character}","{character}で走行中","Correndo con {character}","Biegnie jako {character}"},
+    {"Nadando con {character}","Swimming as {character}","Nadando com {character}","Nage avec {character}","Schwimmt als {character}","Плавание за {character}","{character}で遊泳中","Nuotando con {character}","Pływa jako {character}"},
+    {"Explorando con {character}","Exploring as {character}","Explorando com {character}","Explore avec {character}","Erkundet als {character}","Исследование за {character}","{character}で探索中","Esplorando con {character}","Eksploruje jako {character}"},
+    {"Conduciendo con {character}","Driving as {character}","Dirigindo com {character}","Au volant avec {character}","Am Steuer als {character}","За рулём за {character}","{character}でドライブ中","Alla guida con {character}","Prowadzi jako {character}"}};
 inline constexpr Words wordCar{"Auto", "Car", "Carro", "Voiture", "Auto", "Авто", "車", "Auto", "Samochód"};
 inline constexpr Words wordMotorcycle{"Moto", "Motorcycle", "Moto", "Moto", "Motorrad", "Мотоцикл", "バイク", "Moto", "Motocykl"};
 inline constexpr Words wordBoat{"Barco", "Boat", "Barco", "Bateau", "Boot", "Лодка", "ボート", "Barca", "Łódź"};

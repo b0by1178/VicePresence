@@ -1,7 +1,7 @@
-// VicePresence 0.7.2 audit: runs the real settings migration (settings.hpp) on given INI files.
+// VicePresence 0.10.1 audit: runs the real settings migration (settings.hpp) on given INI files.
 //   g++ -std=c++17 -O2 -Ithird_party -Isrc tools/audit/migrate.cpp -o migrate
 //   migrate <VicePresence.ini base> [<VicePresence.user.ini of 0.7.x>]
-// Prints what State's constructor (src/plugin.cpp) would do at the first start of 0.7.2:
+// Prints what State's constructor (src/plugin.cpp) would do at the first start of 0.10.1:
 // the obsolete keys it ignores in the base INI, the migration counters, the rewritten user file
 // and the effective options the sampler would use.
 #include "game.hpp"
@@ -29,8 +29,7 @@ int main(int argc, char** argv) {
     std::cout << "Opciones efectivas: enabled=" << o.enabled << " privacy=" << o.privacy << " character=" << o.character << " wanted=" << o.wanted
               << " mission=" << o.mission << " zone=" << o.zone << " vehicle=" << o.vehicle << " money=" << o.money << " adaptive=" << o.adaptive
               << " budgetUs=" << o.budgetUs << "\n";
-    const char* names[] = {"Core", "Wanted", "Who", "Vehicle", "Mission", "Zone", "Money"};
-    std::cout << "Intervalos (ms):"; for (int t = 0; t < TaskCount; ++t) std::cout << " " << names[t] << "=" << o.interval[t]; std::cout << "\n";
+    std::cout << "Intervalos (ms):"; for (int t = 0; t < TaskCount; ++t) std::cout << " " << taskNames[t] << "=" << o.interval[t]; std::cout << "\n";
     std::cout << "Discord: iDiscordMinIntervalMs=" << cfg.update_ms() << " bLog=" << cfg.flag("diagnostics.bLog", false) << " bPerf=" << cfg.flag("diagnostics.bPerf", false) << "\n";
     return 0;
 }

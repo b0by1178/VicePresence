@@ -1,4 +1,4 @@
-"""VicePresence 0.7.2: static check of what the game thread (ViceHook tick) may do.
+"""VicePresence 0.10.1: static check of what the game thread (ViceHook tick) may do.
 
 Usage, from the project root:  python tests/check_threading.py
 
@@ -38,7 +38,7 @@ def body(name):
     return None
 
 
-game_thread = ["on_tick", "save", "publish", "apply_runtime", "diag_header", "mission"]
+game_thread = ["on_tick", "save", "publish", "apply_runtime", "diag_header", "mission", "legacy_mission", "mission_result", "on_event", "request_addon_name", "refresh_weather"]
 blocking = [
     (r"lock_guard<", "lock_guard (blocking lock)"), (r"scoped_lock", "scoped_lock (blocking lock)"),
     (r"unique_lock<[^>]*>\s*\w+\((?![^)]*try_to_lock)[^)]*\)", "unique_lock without try_to_lock"),

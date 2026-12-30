@@ -1,4 +1,4 @@
-"""VicePresence 0.7.2: the shipped INI, the code and the menu must describe the same features.
+"""VicePresence 0.10.1: the shipped INI, the code and the menu must describe the same features.
 
 Run from the project root:  python tests/check_ini.py
 

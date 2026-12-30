@@ -12,16 +12,19 @@ constexpr int VK_BACK = 8, VK_ESCAPE = 27, VK_UP = 38, VK_DOWN = 40, VK_LEFT = 3
 constexpr int GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS = 4, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT = 2;
 void GetModuleHandleExW(int, LPCWSTR, HMODULE* p) { *p = (void*)1; }
 void* GetProcAddress(HMODULE, const char*) { return nullptr; }
+#define VP_MENU_MOCK 1
 #include "menu.hpp"
 using namespace vp;
 static int checks = 0, failures = 0;
 #define CHECK(...) do { ++checks; if (!(__VA_ARGS__)) { ++failures; std::cerr << "FAIL " << __LINE__ << ": " << #__VA_ARGS__ << "\n"; } } while (0)
 static bool held[256]; static int owner = 0, draws = 0, reads = 0, textures = 0;
 static std::string drawn;
+static int viewportReads=0,viewportW=1920,viewportH=1080,textMeasurements=0;
 int main() {
     std::ifstream f("dist/VicePresence.ini"); CHECK(f.good()); auto base = parse_ini(f);
     auto pref = Preferences::load(base);
     Menu m; m.self = (void*)1;
+    m.queryViewport=[](int& w,int& h){++viewportReads;w=viewportW;h=viewportH;return true;};
     m.rect = [](float, float, float, float, uint32_t) { ++draws; };
     m.text = [](const char* s, float, float, float, uint32_t, int) { assert(s && std::strlen(s) > 0); drawn += s; drawn += "\n"; };
     m.down = [](int i) -> int { ++reads; return held[i]; };
@@ -36,7 +39,7 @@ int main() {
     auto tap = [&](int i) { held[i] = true; frame(); frame(); held[i] = false; frame(); };
     // Closed menu: one key read per frame, nothing drawn, no texture.
     draws = reads = 0; for (int i = 0; i < 100; ++i) frame();
-    CHECK(reads == 100 && draws == 0 && textures == 0);
+    CHECK(reads == 100 && draws == 0 && textures == 0 && viewportReads==0);
     // Another owner holds the input: the menu stays closed.
     owner = 19; tap(116); CHECK(!m.owner); owner = 0;
     m.base = &base;
@@ -45,6 +48,20 @@ int main() {
     drawn.clear(); tap(116);
     CHECK(m.owner && draws && textures == 1 && m.editor.page == 0 && m.editor.id() == RGeneral);
     CHECK(m.line1 == "Conduciendo por Key Lento" && m.line2 == "Jugando con Jason · Banshee");
+    CHECK(viewportReads==1);
+    viewportW=3440;viewportH=1440;m.nextViewportCheck={};frame();
+    CHECK(m.layout.width==3440&&m.layout.height==1440);
+    CHECK(std::abs(m.layout.dx(478)*3440/478-m.layout.dy(104)*1440/104)<.0001f);
+    viewportW=viewportH=0;m.nextViewportCheck={};frame();CHECK(m.layout.width==3440);
+    viewportW=1920;viewportH=1080;m.nextViewportCheck={};frame();CHECK(m.layout.width==1920);
+    m.textWidth=[](const char* text,float h){++textMeasurements;return float(std::strlen(text))*.5f*h*float(viewportH)/float(viewportW);};
+    m.nextViewportCheck={};frame();
+    CHECK(m.metricsReady&&textMeasurements>0);
+    m.nextViewportCheck=Clock::now()+1h;const auto measured=textMeasurements,queried=viewportReads;
+    for(int i=0;i<10;++i)frame();
+    CHECK(textMeasurements==measured&&viewportReads==queried);
+    m.textWidth=nullptr;m.nextViewportCheck={};m.metricsReady=false; // test the normal fallback thereafter
+    m.cachedLanguages.fill(0);m.refresh=true;
     CHECK(drawn.find("by b0by1178") != std::string::npos && drawn.find("Configuración") != std::string::npos);
     for (const char* row : {"General", "Presencia de Discord", "Idioma", "Avanzado", "Guardar y cerrar"}) CHECK(drawn.find(row) != std::string::npos);
     // Category pages and their rows.
@@ -52,8 +69,23 @@ int main() {
     open(1); drawn.clear(); frame();
     for (const char* row : {"Activar VicePresence", "Modo privacidad", "Mostrar tiempo de juego", "Tecla de apertura"}) CHECK(drawn.find(row) != std::string::npos);
     open(2); drawn.clear(); frame();
-    for (const char* row : {"Mostrar personaje", "Mostrar nivel de búsqueda", "Mostrar misión", "Mostrar ubicación", "Mostrar vehículo", "Mostrar dinero total", "Mostrar imágenes"})
+    for (const char* row : {"Mostrar personaje", "Mostrar nivel de búsqueda", "Mostrar misión", "Mostrar ubicación", "Mostrar vehículo", "Mostrar dinero total", "Imagen de Discord"})
         CHECK(drawn.find(row) != std::string::npos);
+    CHECK(drawn.find("Anterior")!=std::string::npos);
+    for(int i=0;i<6;++i)tap(VK_DOWN);
+    CHECK(m.editor.id()==RImages);
+    tap(VK_RIGHT);CHECK(!m.editor.draft.values[ShowImages]);
+    drawn.clear();frame();CHECK(drawn.find("Predeterminada")!=std::string::npos);
+    tap(VK_RIGHT);CHECK(m.editor.draft.values[ShowImages]==ImageCustom);
+    drawn.clear();frame();CHECK(drawn.find("Personalizada")!=std::string::npos&&drawn.find("Falta URL HTTPS")!=std::string::npos);
+    tap(VK_RIGHT);CHECK(m.editor.draft.values[ShowImages]==ImageOriginal); // restore without saving
+    drawn.clear();frame();CHECK(drawn.find("Falta URL HTTPS")==std::string::npos);
+    open(5);while(m.editor.id()!=RWeatherProvider)tap(VK_DOWN);
+    drawn.clear();frame();CHECK(drawn.find("Detectado")!=std::string::npos);
+    const auto providerPrefs=m.editor.draft;tap(VK_RETURN);CHECK(m.editor.draft==providerPrefs);
+    m.editor.weatherProvider=false;m.refresh=true;drawn.clear();frame();CHECK(drawn.find("No detectado")!=std::string::npos);
+    CHECK(!m.editor.available(RExtraWeather));
+    m.editor.weatherProvider=true;m.refresh=true;drawn.clear();frame();CHECK(drawn.find("Detectado")!=std::string::npos&&m.editor.available(RExtraWeather));
     open(3); drawn.clear(); frame();
     CHECK(drawn.find("Idioma del menú") != std::string::npos && drawn.find("Idioma de Discord") != std::string::npos && drawn.find("Sincronizado") != std::string::npos);
     open(7); drawn.clear(); frame();
@@ -96,15 +128,21 @@ int main() {
     tap(118); open(1); tap(VK_DOWN); tap(VK_DOWN); tap(VK_DOWN); tap(VK_RETURN); tap(119); m.conflicts = [](int k, char*, int) { return k == 119 ? 1 : 0; };
     tap('S'); CHECK(m.conflict && m.editor.page == keyPage && m.editor.id() == RKey);
     tap(VK_BACK); tap(VK_BACK); CHECK(!owner);
-    // Optional extras warn before enabling, mission name is explicitly unavailable.
+    // Optional extras warn before enabling, mission name is optional.
     m.conflicts=[](int,char*,int){return 0;};
     tap(118);open(5);
     CHECK(!m.editor.draft.values[ExtraSpeed]);
     tap(VK_RIGHT);CHECK(m.editor.confirmExtra&&!m.editor.draft.values[ExtraSpeed]);
     tap(VK_RIGHT);CHECK(!m.editor.confirmExtra&&m.editor.draft.values[ExtraSpeed]);
-    for(int i=0;i<6;++i)tap(VK_DOWN);
-    tap(VK_RETURN);CHECK(!m.editor.draft.values[ExtraMission]);
-    tap(VK_BACK);tap(VK_BACK);CHECK(!owner&&!pref.values[ExtraSpeed]);
+    while(m.editor.id()!=RExtraMission)tap(VK_DOWN);
+    tap(VK_RETURN);CHECK(m.editor.confirmExtra&&!m.editor.draft.values[ExtraMission]);
+    tap(VK_RETURN);CHECK(!m.editor.confirmExtra&&m.editor.draft.values[ExtraMission]);
+    tap(VK_DOWN);CHECK(m.editor.id()==RExtraActivity&&!m.editor.draft.values[ExtraActivity]);
+    tap(VK_RIGHT);CHECK(m.editor.confirmExtra&&!m.editor.draft.values[ExtraActivity]);
+    tap(VK_RIGHT);CHECK(!m.editor.confirmExtra&&m.editor.draft.values[ExtraActivity]);
+    tap(VK_LEFT);CHECK(!m.editor.draft.values[ExtraActivity]);
+    tap(VK_DOWN);CHECK(m.editor.id()==RBack);
+    tap(VK_BACK);tap(VK_BACK);CHECK(!owner&&!pref.values[ExtraSpeed]&&!pref.values[ExtraActivity]);
     // Discretion key: zero polling when off, one extra read when enabled, one edge per press.
     reads=0;for(int i=0;i<50;++i)frame();CHECK(reads==50);
     m.setDiscretion(120);CHECK(m.discretionKey==0); // reserved by ViceHook
@@ -136,6 +174,17 @@ int main() {
     tap(VK_BACK);CHECK(!m.capture);tap(VK_BACK);CHECK(m.editor.page==0);
     tap(VK_BACK);CHECK(!owner);
     reads=0;for(int i=0;i<50;++i)frame();CHECK(reads==50);
+    // The new size and distribution are independent choices and are not extras.
+    tap(118);open(1);while(m.editor.id()!=RMenuScale)tap(VK_DOWN);
+    tap(VK_RIGHT);CHECK(m.editor.draft.values[MenuScale]==1&&m.layout.option==1&&!m.editor.confirmExtra);
+    tap('S');CHECK(pref.values[MenuScale]==1&&!owner);
+    tap(118);open(4);while(m.editor.id()!=RDistribution)tap(VK_DOWN);
+    tap(VK_RIGHT);CHECK(m.editor.draft.values[Distribution]==0&&!m.editor.confirmExtra);
+    tap('S');CHECK(pref.values[Distribution]==0&&!owner);
+    // Closed frames do not poll the viewport or measure text.
+    const auto closedReads=viewportReads,closedMeasurements=textMeasurements;
+    for(int i=0;i<100;++i)frame();
+    CHECK(viewportReads==closedReads&&textMeasurements==closedMeasurements);
     // Preview for every combination of options, modes and languages.
     int combos = 0;
     for (int mask = 0; mask < (1 << 9); ++mask)

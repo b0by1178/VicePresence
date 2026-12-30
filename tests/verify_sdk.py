@@ -1,4 +1,4 @@
-"""VicePresence 0.7.2: check the ViceHook exports and natives the source uses against the SDK.
+"""VicePresence 0.10.1: check the ViceHook exports and natives the source uses against the SDK.
 
 Usage, from the project root:
     python tests/verify_sdk.py <ViceHook sdk/inc folder> <ViceHook.dll>
@@ -52,7 +52,7 @@ def norm(s):
 
 # Exports: name -> parameter types as VicePresence declares them.
 expected = {
-    "drawText": "constchar*,float,float,float,uint32_t,int",
+    "drawText": "constchar*,float,float,float,uint32_t,int", "getTextWidth": "constchar*,float",
     "drawRect": "float,float,float,float,uint32_t",
     "drawGradient": "float,float,float,float,uint32_t,uint32_t,int,float,float",
     "keyIsDown": "int", "inputOwnerPop": "int", "inputOwnerPush": "HMODULE,constchar*,uint32_t",
@@ -61,10 +61,15 @@ expected = {
     "inputClaim": "HMODULE,constchar*,constint*,int,constchar*", "inputRelease": "int",
     "inputConflicts": "int,char*,int", "getHookKey": "int", "showNotification": "constchar*",
     "textLabelGet": "uint32_t,char*,int", "moneyGet": "int", "gameState": "uint32_t*",
-    "getHookVersion": "", "gameInView": "", "releaseTexture":"int",
+    "getHookVersion": "", "gameInView": "", "releaseTexture":"int", "scriptList":"uint32_t*,uint32_t*,int", "catalogGet":"constchar*,char*,int",
 }
-code = "".join(p.read_text(encoding="utf-8") for p in sorted(src.glob("*.[ch]pp")) if p.name != "header.hpp")
+code = "".join(p.read_text(encoding="utf-8") for p in sorted(src.glob("*.[ch]pp")) if p.name!="header.hpp")
 used = set(re.findall(r'(?:VP_API\(\w+,\s*|GetProcAddress\(\w+,\s*|proc<\w+>\(\w+,\s*)"([A-Za-z0-9]+)"', code))
+windows={"GetForegroundWindow":"Foreground","GetWindowThreadProcessId":"WindowPid","GetClientRect":"ClientRect"}
+for name,alias in windows.items():
+    assert f"proc<{alias}>(user32,\"{name}\")" in code and f"using {alias}=decltype(&::{name});" in code
+assert used & set(windows)==set(windows)
+used-=set(windows)
 assert used == set(expected), ("export list changed", sorted(used ^ set(expected)))
 exports = pe_exports(dll) if dll else None
 flat = re.sub(r"\s+", " ", api)
@@ -74,6 +79,8 @@ for name in sorted(used):
     params = ",".join(re.sub(r"\s*\b\w+$", "", p.strip()) if re.search(r"[\w*]\s+\w+$", p.strip()) else p.strip() for p in m.group(1).split(",")) if m.group(1).strip() not in ("", "void") else ""
     assert norm(params) == expected[name], (name, params, expected[name])
     assert exports is None or name in exports, name + " not exported by the DLL"
+assert re.search(r"VH_API float getTextWidth\(", flat)
+print("Optional USER32 functions use WINAPI decltype signatures and are resolved separately.")
 print(len(used), "ViceHook exports: declared in main.h with the same parameters and exported by the DLL" if dll else "exports checked against bundled header only")
 
 # Natives: names, argument cells and return cells.

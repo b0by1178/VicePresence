@@ -1,4 +1,4 @@
-// VicePresence 0.7.2 host-independent tests: core, sampler, settings/migration, diagnostics.
+// VicePresence 0.10.1 host-independent tests: core, sampler, settings/migration, diagnostics.
 // Build: g++ -std=c++17 -Ithird_party -Isrc tests/test.cpp -o test && ./test   (run from the project root)
 #include "mock.hpp"
 #include "settings.hpp"
@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
     SECTION("INI");
     auto base = load("dist/VicePresence.ini");
     CHECK(base.warnings.empty());
-    CHECK(base.valid_id());
+    CHECK(base.valid_id() && base.game_identity() && !base.custom_assets());
     CHECK(!base.flag("show.bMoney", true));          // total money off by default
     CHECK(!base.flag("diagnostics.bLog", true) && !base.flag("diagnostics.bPerf", true));
     CHECK(base.flag("performance.bAdaptiveSampling", false) && base.flag("performance.bSuspendWhenDiscordDown", false));
@@ -113,7 +113,7 @@ int main(int argc, char** argv) {
     SECTION("Sampler: spreading, intervals, caches");
     mock::reset(); mock::stateKnown = mock::allKnown; mock::wanted = 2;
     Sampler p; p.h = &h; p.hooks = mock::hooks(); auto tp = Clock::now() + 1h;
-    auto withMoney = base; withMoney.v["show.bmoney"] = "1";
+    auto withMoney = base; withMoney.v["show.bmoney"] = "1"; withMoney.v["diagnostics.bperf"]="1";
     p.configure(withMoney, tp);
     int maxTasks = 0;
     int worst = simulate(p, tp, 60, 33, &maxTasks);
@@ -165,7 +165,7 @@ int main(int argc, char** argv) {
       auto none = base; none.v["general.benabled"] = "0"; q.configure(none, tq); int n0 = mock::total; simulate(q, tq, 10); CHECK(mock::total == n0); }
     // Budget: slow natives (300 us each) with a 500 us budget defer secondary queries to later ticks.
     { mock::reset(); mock::stateKnown = mock::allKnown; mock::costUs = 300; Sampler b; b.h = &h; b.hooks = mock::hooks();
-      auto money = base; money.v["show.bmoney"] = "1"; b.configure(money, Clock::now());
+      auto money = base; money.v["show.bmoney"] = "1"; money.v["diagnostics.bperf"]="1"; b.configure(money, Clock::now());
       b.tick(Clock::now());                           // enter gameplay
       for (auto& due : b.due) due = Clock::now();     // worst case: every query due in the same tick
       int longest = 0, peakCalls=0;
@@ -175,9 +175,12 @@ int main(int argc, char** argv) {
       std::cout << "budget test: longest tick " << longest << " us with 300 us natives, deferred " << b.deferred << "\n";
       CHECK(peakCalls<=2); } // OS scheduling may preempt; wall time is informational
     // Money: total of the four accounts; unreadable part = unknown, never a partial sum.
-    CHECK(total_money(mock::moneyGet) == 1000);
-    mock::money[2] = -1; CHECK(total_money(mock::moneyGet) == -1); mock::money[2] = 300;
-    CHECK(total_money(nullptr) == -1);
+    { Sampler v; v.h=&h;v.hooks=mock::hooks();
+      for(int i=0;i<4;++i){v.budget={Clock::now()+1h,500,0};if(v.money_stage())break;}
+      CHECK(v.snap.money==1000);
+      mock::money[2]=-1;
+      for(int i=0;i<4;++i){v.budget={Clock::now()+1h,500,0};if(v.money_stage())break;}
+      CHECK(v.snap.money==-1);mock::money[2]=300; }
     { Sampler v; v.h = &h; v.hooks = mock::hooks(); v.hooks.money = nullptr; for(int i=0;i<5;++i){v.budget={Clock::now()+1h,500,0};if(v.money_stage())break;} CHECK(v.snap.money==600); } // VISE fallback
     CHECK(hook_version(0x002300) == "0.35.0");
 
@@ -191,7 +194,7 @@ int main(int argc, char** argv) {
         mock::wanted = 0; simulate(f, tf, 3); CHECK(f.snap.wanted == 0);          // and clears
         mock::mission = 1; simulate(f, tf, 22); CHECK(f.snap.mission == 1);       // mission starts
         mock::mission = 0; simulate(f, tf, 22); CHECK(f.snap.mission == 0);       // and ends
-        mock::pos[0] = 1272; mock::pos[1] = 1182; simulate(f, tf, 22); CHECK(std::string(f.snap.zone) == "Vice Beach"); // location change
+        mock::pos[0] = -562.7f; mock::pos[1] = 34.1f; simulate(f, tf, 22); CHECK(std::string(f.snap.zone) == "Downtown"); // location change
         int coords = mock::calls[n::GET_ENTITY_COORDS];
         mock::stateBits = 256u; simulate(f, tf, 2); CHECK(f.snap.mode == Mode::Dead && f.snap.visible().zone[0] == 0); // death
         mock::stateBits = 0; simulate(f, tf, 2); CHECK(f.snap.mode == Mode::Playing && mock::calls[n::GET_ENTITY_COORDS] > coords); // caches re-read
@@ -242,7 +245,18 @@ int main(int argc, char** argv) {
     Snapshot g; g.mode = Mode::Playing; g.character = Character::Jason; g.zone = "Key Lento"; g.wanted = 0; g.mission = 0;
     auto act = activity(cfg, g, 123);
     CHECK(act["details"] == "Explorando Key Lento" && act["state"] == "Jugando con Jason" && act["timestamps"]["start"] == 123);
-    CHECK(act["assets"]["large_image"] == "logo_gta6_discord_1024");
+    CHECK(act.contains("assets")&&act["assets"].size()==1&&act["assets"]["large_image"]==kPreviousGameLogoUrl);
+    CHECK(!activity(cfg,g,123,false).contains("assets")); // disabled after an explicit RPC rejection
+    auto original=cfg;original.v["images.iimagemode"]="1";
+    CHECK(!activity(original,g,123).contains("assets"));
+    auto noArt=act;noArt.erase("assets");CHECK(noArt==activity(original,g,123));
+    CHECK(activity_error(Json{{"nonce","7"},{"evt","ERROR"}},"7"));
+    CHECK(!activity_error(Json{{"nonce","8"},{"evt","ERROR"}},"7"));
+    CHECK(!activity_error(Json{{"nonce","7"},{"evt",nullptr}},"7"));
+    CHECK(!activity_error(Json{{"nonce",""},{"evt","ERROR"}},""));
+    auto own=cfg; own.v["discord.sapplicationid"]=std::string(kVicePresenceApplicationId);
+    CHECK(!own.game_identity()&&own.custom_assets());
+    CHECK(activity(own,g,123)["assets"]["large_image"] == "logo_gta6_discord_1024");
     g.driving = true; std::strcpy(g.vehicle, "Banshee");
     act = activity(cfg, g, 0); CHECK(act["details"] == "Conduciendo por Key Lento" && act["state"] == "Jugando con Jason · Banshee" && !act.contains("timestamps"));
     g.wanted = 3; act = activity(cfg, g, 0); CHECK(act["details"] == "Huyendo de la policía en Key Lento");
@@ -253,9 +267,9 @@ int main(int argc, char** argv) {
     g.wanted = 0; act = activity(cfg, g, 0); CHECK(act["details"] == "Conduciendo" && act["state"] == "Jugando con Jason · Banshee");
     g.money = 1234567; act = activity(cfg, g, 0); CHECK(act["state"] == "Jugando con Jason · Banshee"); // money off by default
     auto mcfg = cfg; mcfg.v["show.bmoney"] = "1"; act = activity(mcfg, g, 0); CHECK(act["state"] == "Jugando con Jason · Banshee · $1,234,567");
-    auto portrait = cfg; portrait.v["images.sjason"] = "jason_art"; act = activity(portrait, g, 0);
+    auto portrait = own; portrait.v["images.sjason"] = "jason_art"; act = activity(portrait, g, 0);
     CHECK(act["assets"]["large_image"] == "jason_art" && act["assets"]["small_image"] == "logo_gta6_discord_1024");
-    auto priv = cfg; priv.v["general.bprivacymode"] = "1"; act = activity(priv, g, 0);
+    auto priv = own; priv.v["general.bprivacymode"] = "1"; act = activity(priv, g, 0);
     CHECK(act["details"] == "En Vice City" && !act.contains("state") && act["assets"]["large_image"] == "logo_gta6_discord_1024" && !act["assets"].contains("small_image"));
     struct ModeText { Mode m; const char* es; } modes[] = {{Mode::Paused, "En pausa"}, {Mode::Map, "Consultando el mapa"}, {Mode::Cutscene, "Viendo una cinemática"},
         {Mode::Loading, "Cargando partida"}, {Mode::Switching, "Cambiando de personaje"}, {Mode::Dead, "Eliminado"}, {Mode::Menu, "En el menú"}};
@@ -274,13 +288,14 @@ int main(int argc, char** argv) {
     CHECK(up.values[Enabled] && !up.values[Privacy] && up.values[Elapsed] && up.values[ShowCharacter] && up.values[ShowWanted] && up.values[ShowMission]);
     CHECK(up.values[ShowZone] && up.values[ShowVehicle] && up.values[ShowImages] && up.values[ShowMoney]); // the user's own choice is kept
     auto text = up.serialize();
-    for (const char* gone : {"iCustomMask", "smoney", "bdynamic", "bmph", "[looks]", "bnearbyname"}) CHECK(text.find(gone) == std::string::npos);
+    for (const char* gone : {"iCustomMask", "smoney", "bdynamic=", "bmph", "[looks]", "bnearbyname"}) CHECK(text.find(gone) == std::string::npos);
+    CHECK(!up.values[ExtraActivity] && text.find("bdynamicactivities=0") != std::string::npos); // legacy bdynamic must not activate the new extra
     CHECK(text.find("[diagnostics]") != std::string::npos && text.find("slanguage=en") != std::string::npos && text.find("sdiscordlanguage=sync") != std::string::npos);
     Migration again; auto reread = Preferences::load(base, fromText(text), &again);
     CHECK(reread == up && !again.needed());
     // A file with only the old mask: values come from its bits (old layout decoded).
     Migration mm; auto masked = Preferences::load(base, fromText("[general]\niCustomMask=14200\n"), &mm);
-    CHECK(mm.fromMask && mm.obsolete == 1);
+    CHECK(mm.fromMask && mm.obsolete == 1 && !masked.values[ExtraActivity]);
     CHECK(!masked.values[Privacy] && masked.values[ShowCharacter] && masked.values[ShowWanted] && masked.values[ShowMission] && masked.values[ShowMoney]);
     CHECK(masked.values[Elapsed] && masked.values[ShowImages] && masked.values[ShowZone] && masked.values[ShowVehicle]);
     auto masked2 = Preferences::load(base, fromText("[general]\niCustomMask=4\n"));
@@ -321,7 +336,7 @@ int main(int argc, char** argv) {
     auto out = ring.drain();
     CHECK(out.find("36 lineas descartadas") != std::string::npos && out.find("linea 99") != std::string::npos && out.find("linea 35\r") == std::string::npos);
     CHECK(ring.drain().empty());
-    PerfWindow w; w.hist.add(100); w.ticks = 1;
+    PerfWindow w; w.hist.add(100);
     auto line = w.summary(10, 2, 3, 4, 30.0);
     CHECK(line.find("medio=100us") != std::string::npos && line.find("p99=") != std::string::npos && line.find("nativas=10") != std::string::npos && line.find("aplazadas=2") != std::string::npos);
     CHECK(w.hist.n == 0 && w.natives0 == 10);

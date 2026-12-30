@@ -1,11 +1,12 @@
 #pragma once
-// Optional diagnostics for VicePresence 0.9.0 (VicePresence.log).
+// Optional diagnostics for VicePresence 0.10.5 (VicePresence.log).
 // Bounded memory: a fixed histogram and a fixed ring of lines. The game thread never writes
 // files and never waits: it records into plain counters and hands lines over with try_lock.
 // The Discord thread writes the file in batches. With the log off every call returns at once.
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstddef>
 #include <cstring>
 #include <atomic>
 #include <cstdio>
@@ -47,11 +48,15 @@ struct LogRing {
         if (!on.load(std::memory_order_relaxed)) return;
         std::unique_lock<std::mutex> l(mu, std::defer_lock);
         if (wait) l.lock(); else if (!l.try_lock()) { busyDrops.fetch_add(1,std::memory_order_relaxed); return; }
+        if (!on.load(std::memory_order_relaxed)) return;
         auto& line = lines[(head + count) % capacity];
         if (count == capacity) { head = (head + 1) % capacity; ++dropped; } else ++count;
         line.at = int64_t(std::time(nullptr));
-        const size_t n = std::min(s.size(), sizeof line.text - 1);
-        std::memcpy(line.text, s.data(), n); line.text[n] = 0;
+        size_t n = std::min(s.size(), sizeof line.text - 1);
+        // Do not end a truncated record in the middle of a UTF-8 character.
+        if(n<s.size())while(n&&(static_cast<unsigned char>(s[n])&0xc0)==0x80)--n;
+        if(n)std::memcpy(line.text, s.data(), n);
+        line.text[n] = 0;
     }
     // Takes the pending lines as text, oldest first. Called on the Discord thread.
     std::string drain() {
@@ -62,6 +67,7 @@ struct LogRing {
           head=count=0; }
         const auto busy=busyDrops.exchange(0,std::memory_order_relaxed);
         std::string out;
+        if(n)out.reserve(n*(sizeof lines[0].text+28));
         if(lost)out+="[--:--:--] "+std::to_string(lost)+" lineas descartadas (registro lleno)\r\n";
         if(busy)out+="[--:--:--] "+std::to_string(busy)+" lineas descartadas (registro ocupado)\r\n";
         for(size_t i=0;i<n;++i){
@@ -79,18 +85,55 @@ struct LogRing {
     }
 };
 
+// Worker-only staging. Retain a failed batch until a subsequent successful append.
+// The ring itself bounds new messages while this batch is pending; no unbounded queue.
+struct LogBatch {
+    std::string text;
+    bool pending() const noexcept { return !text.empty(); }
+    void stage(LogRing& ring) { if (!pending()) text=ring.drain(); }
+    template<class Append> bool write(Append&& append) {
+        if (!pending()) return true;
+        if (!append(std::string_view(text))) return false;
+        text.clear();
+        return true;
+    }
+};
+
+// Opt-in phase attribution: fixed counters, no allocations or logging in the
+// tick. Peak stages are from the SAME longest measured tick, not independent maxima.
+enum TickPhase : size_t { PreludePhase, MenuPhase, ControlPhase, SamplePhase, PublishPhase, PhaseCount };
+struct PhaseWindow {
+    std::array<uint64_t,PhaseCount> max{},peak{};
+    uint64_t ticks=0,overBudget=0,menuTicks=0,peakNs=0;
+    bool peakMenu=false;
+    void record(const std::array<uint64_t,PhaseCount>& ns,bool menu,uint64_t budgetNs) noexcept {
+        uint64_t total=0;
+        for(size_t i=0;i<PhaseCount;++i){total+=ns[i];max[i]=std::max(max[i],ns[i]);}
+        ++ticks;if(menu)++menuTicks;if(total>=budgetNs)++overBudget;
+        if(total>peakNs){peakNs=total;peak=ns;peakMenu=menu;}
+    }
+};
+
+// Only measured when bPerf is active. The closed menu still reads its
+// configured keys every tick, including very short presses.
+struct KeyTiming {
+    uint64_t reads=0,ns=0,maxNs=0;
+    void record(uint64_t elapsed,uint64_t count) noexcept {
+        reads+=count;ns+=elapsed;maxNs=std::max(maxNs,elapsed);
+    }
+};
+
 // Per-window counters kept by the game thread. Summarised every 'period' into one log line.
 struct PerfWindow {
     Histogram hist;
     uint64_t natives0 = 0, deferred0 = 0, spread0 = 0, hits0 = 0;
-    uint32_t ticks = 0;
     // Formats the summary line and starts a new window.
     std::string summary(uint64_t natives, uint64_t deferred, uint64_t spread, uint64_t hits, double seconds) {
         char buf[200];
         std::snprintf(buf, sizeof buf, "perf %.0fs: ticks=%u medio=%uus max=%uus p99=%uus p95=%uus nativas=%llu aplazadas=%llu repartidas=%llu cache=%llu",
-            seconds, ticks, hist.average(), hist.max, hist.percentile(99.0), hist.percentile(95.0), (unsigned long long)(natives - natives0),
+            seconds, hist.n, hist.average(), hist.max, hist.percentile(99.0), hist.percentile(95.0), (unsigned long long)(natives - natives0),
             (unsigned long long)(deferred - deferred0), (unsigned long long)(spread - spread0), (unsigned long long)(hits - hits0));
-        hist.clear(); ticks = 0; natives0 = natives; deferred0 = deferred; spread0 = spread; hits0 = hits;
+        hist.clear(); natives0 = natives; deferred0 = deferred; spread0 = spread; hits0 = hits;
         return buf;
     }
 };

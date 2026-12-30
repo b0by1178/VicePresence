@@ -8,7 +8,8 @@ using ReadState = uint32_t (*)(uint32_t*);         // gameState: VH_STATE_* bits
 using ReadLabel = int (*)(uint32_t, char*, int);   // textLabelGet. Any thread.
 using HookVersion = uint32_t (*)();                // getHookVersion: 0xMMmmpp. Any thread.
 using InView = int (*)();                          // gameInView: BOOL. Any thread.
-
+// scriptList: SDK 0.19+, supported build 1.0.2.1, read-only on a script fiber.
+using ReadScripts = int (*)(uint32_t*, uint32_t*, int);
 namespace vh_state {
 // Only the bits VicePresence uses; gameState may report others, which are ignored.
 inline constexpr uint32_t LOADING = 1u, FADED_OUT = 2u, MAP = 8u, PAUSE_MENU = 16u, PAUSED = 32u,
@@ -19,13 +20,6 @@ inline constexpr int moneyAccounts[] = {0, 1, 2, 3};
 
 inline bool supported_build(std::string_view name, uint32_t stamp) {
     return stamp == 0x6af783d4u && (name == "Xbox Series 1.0.2.1" || name == "1.0.2.1");
-}
-// Total story-mode money. -1 if any part can't be read: a partial sum would be wrong.
-inline int64_t total_money(ReadBalance get) {
-    if (!get) return -1;
-    int64_t sum = 0;
-    for (int k : moneyAccounts) { auto n = get(k); if (n < 0 || n > 999999999) return -1; sum += n; }
-    return sum;
 }
 // A screen that gameState can tell. Returns Mode::Playing when none of them is on.
 inline Mode state_mode(uint32_t bits, uint32_t known) {
