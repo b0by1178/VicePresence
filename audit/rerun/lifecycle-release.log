@@ -1,5 +1,0 @@
-$ /tmp/vp8-ldusxdrq/lifecycle-release
-exit=0
-gate race: 200 rounds, admitted 7972695, rejected 33149945, admitted after close 0
-stuck tick: close() gave up after 50 ms and kept the state
-PASS 215/215

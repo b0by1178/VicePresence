@@ -1,3 +1,0 @@
-$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python tests/check_ini.py
-exit=0
-PASS INI/menu/code consistency: 82 INI keys, 0 problems

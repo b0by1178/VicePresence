@@ -1,6 +1,0 @@
-Zig 0.15.2, Windows x64 GNU:
-zig c++ -target x86_64-windows-gnu -std=c++17 -shared -O2 -s -Wall -Wextra -Werror -Ithird_party -Isrc src/plugin.cpp -o dist/VicePresence.asi
-Second build: distinct source directory and empty local cache with same provisioned Zig global runtime cache.
-Tests: python tools/audit/run_tests.py
-Targeted menu sanitizers: g++ -std=c++17 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -Ithird_party -Isrc -pthread tests/menu.cpp -o menu
-ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1

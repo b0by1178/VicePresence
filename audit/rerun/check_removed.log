@@ -1,3 +1,0 @@
-$ /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python tests/check_removed.py
-exit=0
-PASS removed features and opt-in defaults []
