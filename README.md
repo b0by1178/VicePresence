@@ -7,7 +7,7 @@ VicePresence is a lightweight, customizable Discord Rich Presence plugin for GTA
 
 The complete plugin source code is available in this repository for transparency and review. Get the compiled installation package from the repository's **Releases** section.
 
-[Español](README_ES.md) · [Changelog](CHANGELOG.md) · [Technical reference](TECHNICAL_REFERENCE.md) · [Audit](audit/REVIEW_0.10.8.md)
+[Español](README_ES.md) · [Changelog EN](CHANGELOG.md) · [Changelog ES](CHANGELOG_ES.md) · [Technical reference](TECHNICAL_REFERENCE.md) · [Audit](audit/REVIEW_0.10.8.md)
 
 ## Features
 
@@ -23,6 +23,10 @@ The complete plugin source code is available in this repository for transparency
 
 All extras and diagnostics are off by default. Discord controls the final wrapping, artwork and game-profile rendering. Mission titles, location labels and weather are best-effort; temperature and interior detection are not included.
 
+## Tested compatibility
+
+Tested in-game by the developer with **ViceHook 0.38.0** on **Darner and Tequila**. Other launcher configurations, including Vodka and Larp City, are not verified.
+
 ## Requirements and installation
 
 1. Install a compatible ViceHook build for your launcher. Close the game.
@@ -30,7 +34,7 @@ All extras and diagnostics are off by default. Discord controls the final wrappi
 3. Keep `VicePresence.user.ini` if upgrading and you want to preserve your settings. Back up the previous ASI and INIs.
 4. Open Discord and launch the game. **F5** opens the menu by default; arrows navigate, Enter selects, S saves and Backspace returns (Escape is configurable).
 
-Use only one Rich Presence plugin at a time. Dynamic Weather & Seasons is only required to enable the optional weather feature; install it separately if wanted.
+Use only one Rich Presence plugin at a time. [Dynamic Weather & Seasons](https://github.com/kGierek/dynamic-weather-seasons) by **lagman (kGierek)** is recommended for improved weather detection and required only when enabling the optional weather feature. Install it separately; the menu displays its detection status.
 
 ## Custom Discord image
 
@@ -44,12 +48,12 @@ Build with Zig 0.15.2 for Windows x64. In PowerShell:
 powershell -ExecutionPolicy Bypass -File build.ps1
 ```
 
-Or use the exact command in [TECHNICAL_REFERENCE.md](TECHNICAL_REFERENCE.md). The output is `dist/VicePresence.asi`. Optional test instructions and complete evidence are described in [PRUEBAS.md](PRUEBAS.md) and the [audit report](audit/REVIEW_0.10.8.md).
+Or use the exact command in [TECHNICAL_REFERENCE.md](TECHNICAL_REFERENCE.md). The output is `dist/VicePresence.asi`. Optional test instructions and the audit summary are described in [PRUEBAS.md](PRUEBAS.md) and the [audit report](audit/REVIEW_0.10.8.md).
 
 - 16/16 Release suites
 - 12/12 selected sanitizer runs
 - 19/19 static/SDK suites
-- 25,920 unchanged legacy activity cases; 12,960 custom-image and fallback cases
+- 25,920 identical activity comparison cases; 12,960 custom-image and fallback cases
 - Two byte-identical clean builds
 
 These are offline checks, not measurements of in-game FPS or proof of compatibility with every launcher. The source uses ViceHook SDK 0.35.0, and the audit additionally checked the 0.36.0 DLL export table.

@@ -1,2 +1,2 @@
 24d2ead1e465a3ef64a4f2cd2cf6d0d62ab437f78869d041f0978cddb2b425f8  dist/VicePresence.asi
-21b09dde70eb9ddebcb0e4346966b6634272d74b09f124f4c22cb6a8a259a9e8  dist/VicePresence.ini
+1c8cd67a277ecb9694385f0c2be72c3979ec9796d04814780401fe3a4a7ee63d  dist/VicePresence.ini
