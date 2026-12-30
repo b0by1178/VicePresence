@@ -1,4 +1,4 @@
-# VicePresence 0.9.1 "Precision & Privacy Update" by b0by1178
+# VicePresence 0.10.8 "Personalization & Compatibility Update" by b0by1178
 # Compilacion limpia (Release) de dist/VicePresence.asi para ViceHook 0.35.0 con Zig 0.15.2.
 #   powershell -ExecutionPolicy Bypass -File build.ps1
 # Cada ejecucion usa una cache de Zig nueva y vacia (se borra al terminar): no se reutilizan objetos
@@ -10,7 +10,7 @@ Set-Location $PSScriptRoot
 if (-not (Get-Command zig -ErrorAction SilentlyContinue)) { throw "Instala Zig 0.15.2 y anadelo al PATH." }
 $zigVersion = (& zig version).Trim()
 if ($zigVersion -ne "0.15.2") {
-    if (-not $AllowOtherZig) { throw "VicePresence 0.9.1 se compila con Zig 0.15.2 (detectado: $zigVersion). Usa -AllowOtherZig para continuar igualmente." }
+    if (-not $AllowOtherZig) { throw "VicePresence 0.10.8 se compila con Zig 0.15.2 (detectado: $zigVersion). Usa -AllowOtherZig para continuar igualmente." }
     Write-Warning "Zig $zigVersion detectado: el binario no sera identico al publicado."
 }
 foreach ($f in @("src/plugin.cpp", "third_party/vise.h", "third_party/json.hpp")) {

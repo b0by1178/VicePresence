@@ -1,4 +1,4 @@
-# VicePresence 0.9.1: requires g++ and Python 3 in the local environment; Linux/WSL recommended.
+# VicePresence 0.10.8: requires g++ and Python 3 in the local environment; Linux/WSL recommended.
 param([string]$Dll="", [switch]$Sanitizers)
 $ErrorActionPreference="Stop"
 Set-Location $PSScriptRoot
