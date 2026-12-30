@@ -1,0 +1,17 @@
+{
+  "display_names": {
+    "port vc": "Port Vice City"
+  },
+  "missing_parent_labels": [
+    {"name": "Belpoint", "parent": "Leonida", "kind": 3},
+    {"name": "Sandbars", "parent": "Leonida", "kind": 3},
+    {"name": "Capri Island", "parent": "Leonida", "kind": 3}
+  ],
+  "local_label_repairs": [
+    {"name": "Port Gellhorn", "from": "Gellhorn", "x": -6564, "y": 3960, "radius": 840},
+    {"name": "Gellhorn Raceway", "from": "Gellhorn", "parent": "Gellhorn", "kind": 4, "x": -6844, "y": 1925, "radius": 325},
+    {"name": "Mount Kalaga", "from": "Kalaga", "parent": "Kalaga", "kind": 4, "x": -3804, "y": 6464, "radius": 860},
+    {"name": "Peacock Estates", "from": "Peacock Bay", "parent": "Vice City", "kind": 4, "x": -1233, "y": -2554, "radius": 340},
+    {"name": "Flamingo Island", "from": "Washington Beach", "parent": "Vice Beach", "kind": 4, "x": 1070, "y": 3064, "radius": 270}
+  ]
+}

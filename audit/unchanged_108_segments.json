@@ -1,0 +1,26 @@
+[
+  {
+    "file": "src/plugin.cpp",
+    "start": "static void VISE_CALL on_tick(",
+    "end": "template <class Pred>",
+    "sha256": "83f1762cddda09123cc1aee19065f5ba2b49044dd6138232542ee4293414b306"
+  },
+  {
+    "file": "src/plugin.cpp",
+    "start": "void apply_runtime(",
+    "end": "// Atomic replace of VicePresence.user.ini.",
+    "sha256": "17350e06801d5389f17c59e0704ef78d1b3bfd7bab6ff5a0626cd54388c0165a"
+  },
+  {
+    "file": "src/core.hpp",
+    "start": "inline ActivityText activity_text(",
+    "end": "inline Json activity(",
+    "sha256": "ef7da0dce78fadb2196c04e6f03124c18101ebbab4cadd2372915fcd56465626"
+  },
+  {
+    "file": "src/core.hpp",
+    "start": "struct ActivityFilter {",
+    "end": "inline std::string money(",
+    "sha256": "ee5bd3a3922041179af6b1b817deb91554c720032fbc4fdfafdeb5c0fe67290b"
+  }
+]
